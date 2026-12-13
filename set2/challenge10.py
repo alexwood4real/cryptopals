@@ -4,7 +4,7 @@
 
 ### Imports
 import base64
-from utils.blocks import decrypt_aes_128_cbc, encrypt_aes_128_cbc
+from utils.blocks import decrypt_aes_128_cbc, encrypt_aes_128_cbc, decrypt_aes_128_xor, encrypt_aes_128_xor
 from utils.file_io import read_input_raw, write_output
 
 ### Constants
@@ -12,12 +12,6 @@ from utils.file_io import read_input_raw, write_output
 # Challenge 10 output directory
 CHALLENGE_10_OUTPUTS = "challenge_10_outputs/"
 
-# Plan:
-# Given a following text in base 64
-# 1. decrypt in CBC the easy way
-# 2. verify be encrypting in CBC the easy way
-# 3. do steps 1 & 2 the long way (using xor) 
-# 4. write to a challenge 10 output directory for each method
 def set_2_challenge_10():
     # set up key, message, and initialization vector
     key = b"YELLOW SUBMARINE"
@@ -34,5 +28,12 @@ def set_2_challenge_10():
     output_path = CHALLENGE_10_OUTPUTS + "encrypt_cbc_easy.txt"
     write_output(output_path, base64.b64encode(encrypt_cbc_easy))
 
+    # 3.1. decrypt in CBC the long way
+    decrypt_cbc_long = decrypt_aes_128_xor(key, msg, iv)
+    output_path = CHALLENGE_10_OUTPUTS + "decrypt_cbc_long.txt"
+    write_output(output_path, decrypt_cbc_long.decode("utf-8"))
 
-    
+    # 3.2 encrypt in CBC the long way
+    encrypt_cbc_long = encrypt_aes_128_xor(key, decrypt_cbc_long, iv)
+    output_path = CHALLENGE_10_OUTPUTS + "encrypt_cbc_long.txt"
+    write_output(output_path, base64.b64encode(encrypt_cbc_long))

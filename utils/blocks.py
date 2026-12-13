@@ -5,10 +5,23 @@
 ### Imports
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives import padding
+from utils.xor import xor
+
+### Functions
+
+# performs decrypting message with key from AES-128 in CBC mode with XOR
+def decrypt_aes_128_xor(key, msg, iv):
+    # perform XOR on the message in 16-byte blocks
+    prev, plaintxt = iv, b""
+    for idx in range(0, len(msg), 16):
+        block = msg[idx : idx + 16]
+        plaintxt += xor(decrypt_aes_128_ecb(key, block), prev)
+        prev = block
+    return plaintxt
 
 # decrypt message with key from AES-128 in CBC mode
 def decrypt_aes_128_cbc(key, msg, iv):
-    # create the AES-128 in ECB mode descryptor with the key
+    # create the AES-128 in ECB mode decryptor with the key
     cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
     decryptor = cipher.decryptor()
 
@@ -18,7 +31,7 @@ def decrypt_aes_128_cbc(key, msg, iv):
 
 # decrypt message with key from AES-128 in ECB mode
 def decrypt_aes_128_ecb(key, msg):
-    # create the AES-128 in ECB mode descryptor with the key
+    # create the AES-128 in ECB mode decryptor with the key
     cipher = Cipher(algorithms.AES(key), modes.ECB())
     decryptor = cipher.decryptor()
 
@@ -28,7 +41,7 @@ def decrypt_aes_128_ecb(key, msg):
 
 # encrypt message with key from AES-128 in CBC mode
 def encrypt_aes_128_cbc(key, msg, iv):
-    # create the AES-128 in ECB mode descryptor with the key
+    # create the AES-128 in ECB mode decryptor with the key
     cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
     enncryptor = cipher.encryptor()
 
@@ -38,13 +51,26 @@ def encrypt_aes_128_cbc(key, msg, iv):
 
 # encrypt message with key from AES-128 in ECB mode
 def encrypt_aes_128_ecb(key, msg):
-    # create the AES-128 in ECB mode descryptor with the key
+    # create the AES-128 in ECB mode decryptor with the key
     cipher = Cipher(algorithms.AES(key), modes.ECB())
     encryptor = cipher.encryptor()
 
     # decrypt message and return as string
     plaintext = encryptor.update(msg) + encryptor.finalize()
     return plaintext
+
+# performs encrypting message with key from AES-128 in CBC mode with XOR
+def encrypt_aes_128_xor(key, msg, iv):
+    # pad the message to encyrpt with 16 bytes
+    txt = pkcs7_pad(msg, 16)
+
+    # perform XOR on the message in 16-byte blocks
+    prev, plaintxt = iv, b""
+    for idx in range(0, len(txt), 16):
+        block = xor(txt[idx : idx + 16], prev)
+        prev = encrypt_aes_128_ecb(key, block)
+        plaintxt += prev
+    return plaintxt
 
 # determine if given message was encoded with ECB mode
 def is_aes_ecb(msg_bytes):
