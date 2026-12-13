@@ -3,7 +3,7 @@
 ##### https://cryptopals.com/sets/1/challenges/1 ######################################################################
 
 ### Imports
-from utils.encoding import hex_to_64
+from utils.common import hex_to_64
 from utils.file_io import read_input, write_output
 
 def set_1_challenge_1():

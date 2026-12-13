@@ -3,8 +3,9 @@
 ###################################
 
 ### Imports 
-from utils.xor import single_byte_xor
+import base64
 from utils.scoring import score_txt
+from utils.xor import single_byte_xor
 
 ### Functions
 
@@ -61,6 +62,12 @@ def hamming_distance(bytes_1, bytes_2):
         bit_cnt += xor_bits.bit_count()
 
     return bit_cnt
+
+# returns hex string to base64 string
+def hex_to_64(num):
+    raw_bytes = bytes.fromhex(num)
+    encoded = base64.b64encode(raw_bytes)
+    return encoded.decode("ascii")
 
 # transpose the msg into blocks for the respective keysize
 # block_idx : (msg[block_idx + n*key_size]), while (block_idx + n*keysize) < len(msg)
