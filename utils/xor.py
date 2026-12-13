@@ -2,10 +2,6 @@
 # Pure XOR Operations #
 #######################
 
-### Constants
-
-NEW_LINE = 10 
-
 ### Functions
 
 # performs XOR on two fixed hexadecimal integers
@@ -37,9 +33,13 @@ def repeating_key_byte_xor(msg, key):
         key_idx += 1
         key_idx %= key_size
 
-    # return encrypted msg as a hex string
+    # return encrypted msg in bytes
     return xor_msg
 
 # performs a XOR on every byte in a text with a single key
 def single_byte_xor(cipher, key):
     return bytes( byte ^ key for byte in cipher)
+
+# performs XOR on every byte with a key
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a,b))
